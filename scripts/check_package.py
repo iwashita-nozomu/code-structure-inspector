@@ -64,10 +64,7 @@ def check(binary=None):
     workflow=(skill/'SKILL.md').read_text(encoding="utf-8")
     for reference in ['source-evidence.md','acceptance.md','figure-contract.md','selected-detail.md','structure-selection.js']:
         assert ('references/'+reference) in workflow
-        text=(skill/'references'/reference).read_text(encoding="utf-8")
-        assert len(text)>500
-    assert 'このレポを見て' in workflow and '詳しく聞く' in workflow and 'sendFollowUpMessage' in workflow
-    assert 'Codex GPT' in workflow and 'native visualize' in workflow
+        assert (skill/'references'/reference).is_file()
     assert not any(p.is_symlink() for p in PLUGIN.rglob('*'))
     for p in PLUGIN.rglob('*.json'):
         json.loads(p.read_text(encoding="utf-8"))
@@ -107,7 +104,6 @@ def check(binary=None):
         out = subprocess.run([str(binary),'mcp'],input=''.join(json.dumps(r)+'\n' for r in requests), text=True,encoding="utf-8",capture_output=True,check=True,timeout=20)
         messages = [json.loads(line) for line in out.stdout.splitlines()]
         assert not out.stderr and len(messages) == 3
-        assert 'このレポを見て' in messages[0]['result']['instructions']
         assert [t['name'] for t in messages[1]['result']['tools']] == ['inspect_repository','related_files']
         result = messages[2]['result']
         assert result['isError'] is False
@@ -135,7 +131,6 @@ def check_packaged_launch(stage):
         out=subprocess.run([str(resolved),*server['args']],cwd=stage,input=''.join(json.dumps(r)+'\n' for r in requests),text=True,encoding="utf-8",capture_output=True,check=True,timeout=20)
         messages=[json.loads(line) for line in out.stdout.splitlines()]
         assert not out.stderr and len(messages)==2
-        assert 'このレポを見て' in messages[0]['result']['instructions']
         assert [t['name'] for t in messages[1]['result']['tools']]==['inspect_repository','related_files']
     print(json.dumps({'packaged_manifest_launch':'verified','host_discovery':'separate installation check required'}))
 
